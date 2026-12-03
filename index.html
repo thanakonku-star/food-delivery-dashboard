@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food Delivery Big Data Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#182230;--muted:#64748b;--blue:#2563eb;--line:#e5eaf2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.65}
+header{background:linear-gradient(120deg,#102a56,#2563eb);color:white;padding:34px 5vw 30px}
+header .tag{font-size:12px;letter-spacing:1.4px;opacity:.8}h1{font-size:clamp(25px,4vw,38px);margin:6px 0}header p{max-width:850px;margin:6px 0 0;color:#e4edff}
+main{max-width:1200px;margin:24px auto;padding:0 18px}.section-title{margin:30px 0 12px;font-size:22px}
+.filters,.kpis,.grid{display:grid;gap:14px}.filters{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));background:var(--card);padding:16px;border-radius:14px;border:1px solid var(--line)}
+label{font-size:13px;color:var(--muted);display:block}select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px;background:white;font:inherit}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-top:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 4px 18px #17255408}
+.kpi-label{font-size:13px;color:var(--muted)}.kpi{font-size:28px;font-weight:750;margin-top:3px}.unit{font-size:12px;color:var(--muted)}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}.chart-card{min-height:330px}.chart-card canvas{max-height:270px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:left}th{background:#eff4fb}
+.pill{display:inline-block;background:#e8f0ff;color:#1d4ed8;padding:3px 9px;border-radius:30px;font-size:12px;margin:3px}
+.note{background:#fff8e8;border:1px solid #f3dfad;padding:13px 16px;border-radius:12px;color:#76531a}
+footer{text-align:center;color:var(--muted);padding:30px 10px;font-size:13px}
+ul{padding-left:22px}.muted{color:var(--muted)}.insight{border-left:4px solid var(--blue);padding:10px 14px;background:#f7faff;border-radius:0 10px 10px 0;margin:10px 0}
+@media(max-width:600px){header{padding:25px 18px}.kpi{font-size:24px}}
+</style></head><body>
+<header><div class="tag">BIG DATA ANALYTICS · PROJECT</div><h1>Food Delivery Big Data Dashboard</h1>
+<p>การวิเคราะห์ข้อมูลธุรกิจสั่งอาหารออนไลน์: ยอดขาย เมนูยอดนิยม พฤติกรรมการชำระเงิน ระยะเวลาจัดส่ง และคะแนนความพึงพอใจ</p></header>
+<main>
+<div class="note"><b>หมายเหตุสำคัญ:</b> ชุดข้อมูลนี้เป็นข้อมูลจำลองเพื่อการศึกษา จำนวน 30 คำสั่งซื้อ ระหว่างเดือนมกราคม–มีนาคม 2569 ไม่ใช่ข้อมูลจริงจาก Grab, LINE MAN หรือแพลตฟอร์มใด</div>
+<h2 class="section-title">ตัวกรองข้อมูล</h2>
+<div class="filters">
+<div><label for="month">เลือกเดือน</label><select id="month"><option value="all">ทุกเดือน</option><option value="2026-01">มกราคม 2569</option><option value="2026-02">กุมภาพันธ์ 2569</option><option value="2026-03">มีนาคม 2569</option></select></div>
+<div><label for="category">เลือกประเภทอาหาร</label><select id="category"><option value="all">ทุกประเภท</option></select></div>
+<div><label for="region">เลือกภูมิภาค</label><select id="region"><option value="all">ทุกภูมิภาค</option></select></div>
+</div>
+<h2 class="section-title">ภาพรวมข้อมูล (KPI)</h2><div class="kpis">
+<div class="card"><div class="kpi-label">จำนวนคำสั่งซื้อ</div><div class="kpi" id="orders">—</div><div class="unit">รายการ</div></div>
+<div class="card"><div class="kpi-label">ยอดขายรวม</div><div class="kpi" id="revenue">—</div><div class="unit">บาท</div></div>
+<div class="card"><div class="kpi-label">ยอดขายเฉลี่ยต่อคำสั่งซื้อ</div><div class="kpi" id="avg">—</div><div class="unit">บาท / รายการ</div></div>
+<div class="card"><div class="kpi-label">จำนวนอาหารทั้งหมด</div><div class="kpi" id="units">—</div><div class="unit">หน่วย</div></div>
+<div class="card"><div class="kpi-label">เวลาจัดส่งเฉลี่ย</div><div class="kpi" id="delivery">—</div><div class="unit">นาที</div></div>
+<div class="card"><div class="kpi-label">คะแนนเฉลี่ย</div><div class="kpi" id="rating">—</div><div class="unit">จาก 5 คะแนน</div></div>
+</div>
+<h2 class="section-title">กราฟวิเคราะห์ข้อมูล</h2>
+<div class="grid">
+<div class="card chart-card"><h3>ยอดขายแยกตามเดือน</h3><canvas id="monthlyChart"></canvas></div>
+<div class="card chart-card"><h3>ยอดขายตามประเภทอาหาร</h3><canvas id="categoryChart"></canvas></div>
+<div class="card chart-card"><h3>จำนวนคำสั่งซื้อตามวิธีชำระเงิน</h3><canvas id="paymentChart"></canvas></div>
+<div class="card chart-card"><h3>จำนวนคำสั่งซื้อตามภูมิภาค</h3><canvas id="regionChart"></canvas></div>
+</div>
+<h2 class="section-title">ผลการวิเคราะห์และข้อค้นพบ</h2><div class="card" id="insights"></div>
+<h2 class="section-title">การจำแนกข้อมูล 3 ประเภท</h2><div class="two">
+<div class="card"><h3>Structured Data</h3><p>ข้อมูลมีโครงสร้างเป็นตาราง มีแถวและคอลัมน์ สามารถค้นหาและคำนวณได้</p><ul><li>รหัสคำสั่งซื้อ</li><li>วันที่สั่งอาหาร</li><li>ราคา จำนวน และยอดขาย</li><li>วิธีชำระเงินและคะแนนรีวิวแบบตัวเลข</li></ul></div>
+<div class="card"><h3>Semi-structured Data</h3><p>ข้อมูลมีป้ายกำกับหรือคีย์กำกับ แต่ไม่ได้อยู่ในตารางตายตัว</p><ul><li>ข้อมูลคำสั่งซื้อในรูปแบบ JSON</li><li>ข้อมูลสถานะจัดส่งจาก API</li><li>บันทึกเหตุการณ์การใช้งานแอป (log)</li></ul><span class="pill">ตัวอย่าง: {"order_id":"FD001","status":"delivered"}</span></div>
+<div class="card"><h3>Unstructured Data</h3><p>ข้อมูลไม่มีรูปแบบตายตัว ต้องใช้เทคนิคเพิ่มเติมในการประมวลผล</p><ul><li>ข้อความรีวิวอาหาร</li><li>ภาพถ่ายอาหาร</li><li>เสียงสนทนากับฝ่ายบริการลูกค้า</li><li>วิดีโอแนะนำร้านอาหาร</li></ul></div>
+</div>
+<h2 class="section-title">วิเคราะห์ตามหลัก 5V ของ Big Data</h2><div class="two">
+<div class="card"><h3>1. Volume — ปริมาณ</h3><p>แพลตฟอร์มส่งอาหารมีคำสั่งซื้อจำนวนมากจากลูกค้าหลายพื้นที่ รวมถึงข้อมูลร้านค้า เมนู และการจัดส่ง ข้อมูลสะสมเพิ่มขึ้นทุกวัน</p></div>
+<div class="card"><h3>2. Velocity — ความเร็ว</h3><p>ข้อมูลคำสั่งซื้อ การชำระเงิน และตำแหน่งคนส่งอาหารเกิดขึ้นต่อเนื่อง ระบบต้องอัปเดตสถานะและคำนวณเวลาส่งโดยรวดเร็ว</p></div>
+<div class="card"><h3>3. Variety — ความหลากหลาย</h3><p>มีทั้งตารางคำสั่งซื้อ ข้อมูล JSON พิกัดแผนที่ ภาพอาหาร รีวิวข้อความ และข้อมูลเสียง</p></div>
+<div class="card"><h3>4. Veracity — ความถูกต้อง</h3><p>ต้องตรวจสอบคำสั่งซื้อซ้ำ ราคา เมนู ที่อยู่จัดส่ง และสถานะการชำระเงิน เพื่อให้ผลวิเคราะห์น่าเชื่อถือ</p></div>
+<div class="card"><h3>5. Value — คุณค่า</h3><p>นำข้อมูลไปคาดการณ์ความต้องการ วางแผนจำนวนไรเดอร์ แนะนำเมนูเฉพาะบุคคล และปรับปรุงคุณภาพการจัดส่ง</p></div>
+</div>
+<h2 class="section-title">การคำนวณค่าสถิติ</h2><div class="card">
+<ul><li><b>ยอดขาย:</b> จำนวนสินค้า × ราคาต่อหน่วย</li><li><b>ยอดขายรวม:</b> ผลรวมยอดขายทุกคำสั่งซื้อ</li><li><b>ยอดขายเฉลี่ยต่อคำสั่งซื้อ:</b> ยอดขายรวม ÷ จำนวนคำสั่งซื้อ</li><li><b>เวลาจัดส่งเฉลี่ย:</b> ผลรวมเวลาจัดส่ง ÷ จำนวนคำสั่งซื้อ</li><li><b>คะแนนเฉลี่ย:</b> ผลรวมคะแนนรีวิว ÷ จำนวนรายการที่มีคะแนน</li></ul>
+<p class="muted">ค่าทางสถิติและกราฟจะเปลี่ยนตามตัวกรองเดือน ประเภทอาหาร และภูมิภาค</p></div>
+<h2 class="section-title">Big Data นำไปใช้ประโยชน์ได้อย่างไร</h2><div class="card"><ol>
+<li><b>การตลาด:</b> จัดโปรโมชันตามเมนูและช่วงเวลาที่ลูกค้านิยมสั่ง</li>
+<li><b>การบริหารร้านอาหาร:</b> คาดการณ์วัตถุดิบและเตรียมอาหารให้เหมาะกับความต้องการ</li>
+<li><b>การจัดส่ง:</b> วางแผนจำนวนพนักงานส่งอาหารตามพื้นที่และช่วงเวลาที่มีคำสั่งซื้อสูง</li>
+<li><b>การบริการลูกค้า:</b> วิเคราะห์รีวิวเพื่อแก้ไขปัญหาคุณภาพอาหารและความล่าช้า</li>
+<li><b>การตัดสินใจ:</b> ใช้ยอดขายและแนวโน้มข้อมูลประกอบการวางแผนธุรกิจ</li>
+</ol></div>
+<h2 class="section-title">ข้อจำกัดของการศึกษา</h2><div class="card"><p>ข้อมูลตัวอย่างมีเพียง 30 คำสั่งซื้อและเป็นข้อมูลจำลอง จึงเหมาะสำหรับสาธิตการวิเคราะห์และการสร้าง Dashboard เท่านั้น ไม่สามารถใช้แทนพฤติกรรมของลูกค้าทั้งตลาดได้ หากใช้ข้อมูลจริงควรปกป้องข้อมูลส่วนบุคคลและตรวจสอบความถูกต้องก่อนวิเคราะห์</p></div>
+<h2 class="section-title">สรุปผลการศึกษา</h2><div class="card"><p>การศึกษาระบบ Food Delivery แสดงให้เห็นว่าธุรกิจส่งอาหารสร้างข้อมูลหลายประเภทและมีคุณลักษณะสอดคล้องกับหลัก 5V ของ Big Data การวิเคราะห์ยอดขาย เมนู วิธีชำระเงิน พื้นที่ และเวลาจัดส่งผ่าน Dashboard ช่วยให้มองเห็นแนวโน้มและปัญหาได้ชัดเจน สามารถนำผลไปใช้วางแผนการตลาด บริหารร้านอาหาร และเพิ่มประสิทธิภาพการจัดส่งได้</p></div>
+<h2 class="section-title">ชุดข้อมูลตัวอย่าง</h2><div class="card" style="overflow-x:auto"><table id="dataTable"><thead><tr><th>รหัส</th><th>วันที่</th><th>ประเภท</th><th>เมนู</th><th>ภูมิภาค</th><th>ชำระเงิน</th><th>จำนวน</th><th>ราคา/หน่วย</th><th>เวลาส่ง (นาที)</th><th>คะแนน</th><th>ยอดขาย</th></tr></thead><tbody></tbody></table></div>
+</main><footer>Food Delivery Big Data Analytics · ชุดข้อมูลจำลองเพื่อการศึกษา · 2569</footer>
+<script>
+const DATA=[{"order_id": "FD001", "date": "2026-01-03", "category": "อาหารตามสั่ง", "menu": "ข้าวกะเพราไก่", "region": "กลาง", "payment": "โอนเงิน", "quantity": 2, "unit_price": 65, "delivery_min": 28, "rating": 5, "sales": 130, "month": "2026-01"}, {"order_id": "FD002", "date": "2026-01-05", "category": "เครื่องดื่ม", "menu": "ชาไทย", "region": "กลาง", "payment": "บัตรเครดิต", "quantity": 2, "unit_price": 45, "delivery_min": 22, "rating": 4, "sales": 90, "month": "2026-01"}, {"order_id": "FD003", "date": "2026-01-07", "category": "อาหารญี่ปุ่น", "menu": "ข้าวหน้าหมู", "region": "เหนือ", "payment": "เก็บเงินปลายทาง", "quantity": 1, "unit_price": 129, "delivery_min": 35, "rating": 5, "sales": 129, "month": "2026-01"}, {"order_id": "FD004", "date": "2026-01-10", "category": "อาหารตามสั่ง", "menu": "ข้าวผัด", "region": "ใต้", "payment": "โอนเงิน", "quantity": 3, "unit_price": 60, "delivery_min": 31, "rating": 4, "sales": 180, "month": "2026-01"}, {"order_id": "FD005", "date": "2026-01-13", "category": "ฟาสต์ฟู้ด", "menu": "เบอร์เกอร์", "region": "กลาง", "payment": "บัตรเครดิต", "quantity": 1, "unit_price": 99, "delivery_min": 25, "rating": 4, "sales": 99, "month": "2026-01"}, {"order_id": "FD006", "date": "2026-01-16", "category": "เครื่องดื่ม", "menu": "กาแฟเย็น", "region": "ตะวันออก", "payment": "โอนเงิน", "quantity": 2, "unit_price": 55, "delivery_min": 24, "rating": 5, "sales": 110, "month": "2026-01"}, {"order_id": "FD007", "date": "2026-01-20", "category": "อาหารตามสั่ง", "menu": "ข้าวกะเพราหมู", "region": "ใต้", "payment": "เก็บเงินปลายทาง", "quantity": 2, "unit_price": 65, "delivery_min": 42, "rating": 3, "sales": 130, "month": "2026-01"}, {"order_id": "FD008", "date": "2026-01-25", "category": "อาหารญี่ปุ่น", "menu": "ซูชิเซต", "region": "กลาง", "payment": "บัตรเครดิต", "quantity": 1, "unit_price": 189, "delivery_min": 38, "rating": 5, "sales": 189, "month": "2026-01"}, {"order_id": "FD009", "date": "2026-01-28", "category": "ฟาสต์ฟู้ด", "menu": "ไก่ทอด", "region": "เหนือ", "payment": "โอนเงิน", "quantity": 2, "unit_price": 89, "delivery_min": 29, "rating": 4, "sales": 178, "month": "2026-01"}, {"order_id": "FD010", "date": "2026-02-02", "category": "อาหารตามสั่ง", "menu": "ข้าวมันไก่", "region": "กลาง", "payment": "โอนเงิน", "quantity": 2, "unit_price": 60, "delivery_min": 26, "rating": 5, "sales": 120, "month": "2026-02"}, {"order_id": "FD011", "date": "2026-02-04", "category": "เครื่องดื่ม", "menu": "ชาเขียว", "region": "ใต้", "payment": "บัตรเครดิต", "quantity": 3, "unit_price": 45, "delivery_min": 33, "rating": 4, "sales": 135, "month": "2026-02"}, {"order_id": "FD012", "date": "2026-02-08", "category": "อาหารญี่ปุ่น", "menu": "ราเมง", "region": "กลาง", "payment": "โอนเงิน", "quantity": 1, "unit_price": 159, "delivery_min": 40, "rating": 5, "sales": 159, "month": "2026-02"}, {"order_id": "FD013", "date": "2026-02-11", "category": "ฟาสต์ฟู้ด", "menu": "พิซซ่า", "region": "ตะวันออก", "payment": "เก็บเงินปลายทาง", "quantity": 2, "unit_price": 149, "delivery_min": 48, "rating": 3, "sales": 298, "month": "2026-02"}, {"order_id": "FD014", "date": "2026-02-15", "category": "อาหารตามสั่ง", "menu": "ข้าวกะเพราไก่", "region": "เหนือ", "payment": "โอนเงิน", "quantity": 2, "unit_price": 65, "delivery_min": 27, "rating": 5, "sales": 130, "month": "2026-02"}, {"order_id": "FD015", "date": "2026-02-18", "category": "เครื่องดื่ม", "menu": "โกโก้", "region": "กลาง", "payment": "บัตรเครดิต", "quantity": 2, "unit_price": 50, "delivery_min": 23, "rating": 4, "sales": 100, "month": "2026-02"}, {"order_id": "FD016", "date": "2026-02-21", "category": "อาหารญี่ปุ่น", "menu": "ข้าวหน้าหมู", "region": "ใต้", "payment": "โอนเงิน", "quantity": 2, "unit_price": 129, "delivery_min": 36, "rating": 4, "sales": 258, "month": "2026-02"}, {"order_id": "FD017", "date": "2026-02-24", "category": "ฟาสต์ฟู้ด", "menu": "ไก่ทอด", "region": "กลาง", "payment": "เก็บเงินปลายทาง", "quantity": 3, "unit_price": 89, "delivery_min": 44, "rating": 3, "sales": 267, "month": "2026-02"}, {"order_id": "FD018", "date": "2026-02-27", "category": "อาหารตามสั่ง", "menu": "ข้าวผัด", "region": "ตะวันออก", "payment": "โอนเงิน", "quantity": 1, "unit_price": 60, "delivery_min": 25, "rating": 5, "sales": 60, "month": "2026-02"}, {"order_id": "FD019", "date": "2026-03-03", "category": "อาหารตามสั่ง", "menu": "ข้าวกะเพราหมู", "region": "กลาง", "payment": "บัตรเครดิต", "quantity": 2, "unit_price": 65, "delivery_min": 30, "rating": 5, "sales": 130, "month": "2026-03"}, {"order_id": "FD020", "date": "2026-03-06", "category": "เครื่องดื่ม", "menu": "ชาไทย", "region": "เหนือ", "payment": "โอนเงิน", "quantity": 2, "unit_price": 45, "delivery_min": 21, "rating": 5, "sales": 90, "month": "2026-03"}, {"order_id": "FD021", "date": "2026-03-09", "category": "อาหารญี่ปุ่น", "menu": "ซูชิเซต", "region": "ใต้", "payment": "เก็บเงินปลายทาง", "quantity": 1, "unit_price": 189, "delivery_min": 46, "rating": 4, "sales": 189, "month": "2026-03"}, {"order_id": "FD022", "date": "2026-03-12", "category": "ฟาสต์ฟู้ด", "menu": "เบอร์เกอร์", "region": "กลาง", "payment": "โอนเงิน", "quantity": 2, "unit_price": 99, "delivery_min": 27, "rating": 5, "sales": 198, "month": "2026-03"}, {"order_id": "FD023", "date": "2026-03-16", "category": "อาหารตามสั่ง", "menu": "ข้าวมันไก่", "region": "ตะวันออก", "payment": "บัตรเครดิต", "quantity": 3, "unit_price": 60, "delivery_min": 34, "rating": 4, "sales": 180, "month": "2026-03"}, {"order_id": "FD024", "date": "2026-03-19", "category": "เครื่องดื่ม", "menu": "กาแฟเย็น", "region": "กลาง", "payment": "โอนเงิน", "quantity": 2, "unit_price": 55, "delivery_min": 20, "rating": 5, "sales": 110, "month": "2026-03"}, {"order_id": "FD025", "date": "2026-03-22", "category": "อาหารญี่ปุ่น", "menu": "ราเมง", "region": "เหนือ", "payment": "บัตรเครดิต", "quantity": 1, "unit_price": 159, "delivery_min": 39, "rating": 4, "sales": 159, "month": "2026-03"}, {"order_id": "FD026", "date": "2026-03-25", "category": "ฟาสต์ฟู้ด", "menu": "พิซซ่า", "region": "ใต้", "payment": "เก็บเงินปลายทาง", "quantity": 1, "unit_price": 149, "delivery_min": 52, "rating": 3, "sales": 149, "month": "2026-03"}, {"order_id": "FD027", "date": "2026-03-27", "category": "อาหารตามสั่ง", "menu": "ข้าวกะเพราไก่", "region": "กลาง", "payment": "โอนเงิน", "quantity": 3, "unit_price": 65, "delivery_min": 26, "rating": 5, "sales": 195, "month": "2026-03"}, {"order_id": "FD028", "date": "2026-03-29", "category": "เครื่องดื่ม", "menu": "ชาเขียว", "region": "ตะวันออก", "payment": "บัตรเครดิต", "quantity": 2, "unit_price": 45, "delivery_min": 28, "rating": 4, "sales": 90, "month": "2026-03"}, {"order_id": "FD029", "date": "2026-03-30", "category": "อาหารตามสั่ง", "menu": "ข้าวผัด", "region": "เหนือ", "payment": "โอนเงิน", "quantity": 2, "unit_price": 60, "delivery_min": 24, "rating": 5, "sales": 120, "month": "2026-03"}, {"order_id": "FD030", "date": "2026-03-31", "category": "ฟาสต์ฟู้ด", "menu": "ไก่ทอด", "region": "กลาง", "payment": "เก็บเงินปลายทาง", "quantity": 2, "unit_price": 89, "delivery_min": 41, "rating": 4, "sales": 178, "month": "2026-03"}];
+const fmt=n=>Number(n).toLocaleString('th-TH',{maximumFractionDigits:2});
+const money=n=>fmt(n)+' บาท';
+const monthNames={'2026-01':'มกราคม 2569','2026-02':'กุมภาพันธ์ 2569','2026-03':'มีนาคม 2569'};
+const ids=['monthlyChart','categoryChart','paymentChart','regionChart']; let charts={};
+const colors=['#2563eb','#14b8a6','#f59e0b','#8b5cf6','#ef4444','#0ea5e9'];
+function fillSelect(id,values){const el=document.getElementById(id);[...new Set(values)].sort().forEach(v=>{let o=document.createElement('option');o.value=v;o.textContent=v;el.appendChild(o)})}
+fillSelect('category',DATA.map(x=>x.category));fillSelect('region',DATA.map(x=>x.region));
+function groupSum(arr,key,val){return arr.reduce((a,x)=>{a[x[key]]=(a[x[key]]||0)+x[val];return a},{})}
+function groupCount(arr,key){return arr.reduce((a,x)=>{a[x[key]]=(a[x[key]]||0)+1;return a},{})}
+function chart(id,type,labels,values,label){if(charts[id])charts[id].destroy();charts[id]=new Chart(document.getElementById(id),{type,data:{labels,datasets:[{label,data:values,backgroundColor:colors,borderColor:colors,borderWidth:1,borderRadius:type==='bar'?6:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:type!=='bar'}},scales:type==='bar'?{y:{beginAtZero:true}}:{}}})}
+function update(){
+ const m=document.getElementById('month').value,c=document.getElementById('category').value,r=document.getElementById('region').value;
+ const a=DATA.filter(x=>(m==='all'||x.month===m)&&(c==='all'||x.category===c)&&(r==='all'||x.region===r));
+ const n=a.length,rev=a.reduce((s,x)=>s+x.sales,0),units=a.reduce((s,x)=>s+x.quantity,0);
+ const avg=n?rev/n:0,del=n?a.reduce((s,x)=>s+x.delivery_min,0)/n:0,rate=n?a.reduce((s,x)=>s+x.rating,0)/n:0;
+ document.getElementById('orders').textContent=fmt(n);document.getElementById('revenue').textContent=fmt(rev);
+ document.getElementById('avg').textContent=fmt(avg);document.getElementById('units').textContent=fmt(units);
+ document.getElementById('delivery').textContent=fmt(del);document.getElementById('rating').textContent=fmt(rate);
+ let ms=groupSum(a,'month','sales'),cs=groupSum(a,'category','sales'),ps=groupCount(a,'payment'),rs=groupCount(a,'region');
+ chart('monthlyChart','bar',Object.keys(ms).sort().map(x=>monthNames[x]),Object.keys(ms).sort().map(x=>ms[x]),'ยอดขาย (บาท)');
+ chart('categoryChart','doughnut',Object.keys(cs),Object.values(cs),'ยอดขาย (บาท)');
+ chart('paymentChart','bar',Object.keys(ps),Object.values(ps),'คำสั่งซื้อ');
+ chart('regionChart','bar',Object.keys(rs),Object.values(rs),'คำสั่งซื้อ');
+ let bestCat=Object.entries(cs).sort((x,y)=>y[1]-x[1])[0],bestPay=Object.entries(ps).sort((x,y)=>y[1]-x[1])[0];
+ let bestMonth=Object.entries(ms).sort((x,y)=>y[1]-x[1])[0];
+ let fast=n?a.filter(x=>x.delivery_min<=30).length/n*100:0;
+ document.getElementById('insights').innerHTML=n?`
+ <div class="insight">ยอดขายรวม <b>${money(rev)}</b> จาก <b>${n}</b> คำสั่งซื้อ เฉลี่ย <b>${money(avg)}</b> ต่อคำสั่งซื้อ</div>
+ <div class="insight">ประเภทอาหารที่มียอดขายสูงสุดคือ <b>${bestCat[0]}</b> คิดเป็น <b>${money(bestCat[1])}</b></div>
+ <div class="insight">ช่องทางชำระเงินที่พบมากที่สุดคือ <b>${bestPay[0]}</b> จำนวน <b>${bestPay[1]}</b> คำสั่งซื้อ</div>
+ <div class="insight">เดือนที่มียอดขายสูงสุดในข้อมูลที่กรองคือ <b>${monthNames[bestMonth[0]]}</b> (${money(bestMonth[1])})</div>
+ <div class="insight">คำสั่งซื้อที่จัดส่งภายใน 30 นาทีคิดเป็น <b>${fmt(fast)}%</b> ของข้อมูลที่เลือก</div>`:'<p>ไม่มีข้อมูลตรงกับตัวกรองที่เลือก</p>';
+ document.querySelector('#dataTable tbody').innerHTML=a.map(x=>`<tr><td>${x.order_id}</td><td>${x.date}</td><td>${x.category}</td><td>${x.menu}</td><td>${x.region}</td><td>${x.payment}</td><td>${x.quantity}</td><td>${x.unit_price}</td><td>${x.delivery_min}</td><td>${x.rating}</td><td>${fmt(x.sales)}</td></tr>`).join('');
+}
+['month','category','region'].forEach(id=>document.getElementById(id).addEventListener('change',update));update();
+</script></body></html>
